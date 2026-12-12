@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>日本東北五縣市即時影像觀測站｜青森・岩手・秋田・宮城・山形</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .cam-aspect {
+      aspect-ratio: 16 / 9;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto max-w-[1600px] px-4 py-3 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+            <i data-lucide="cctv" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">日本東北五縣市即時影像觀測站</h1>
+              <span class="hidden rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-400 ring-1 ring-emerald-500/30 sm:inline-flex items-center gap-1">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                162 支 LIVE
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">資料整合自 tw.live（YouTube 即時串流）｜青森・岩手・秋田・宮城・山形</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-1.5 text-xs">
+            <i data-lucide="clock" class="h-3.5 w-3.5 text-sky-400"></i>
+            <span class="text-slate-400">日本時間</span>
+            <span id="jst-clock" class="font-mono font-semibold text-white">--:--:--</span>
+          </div>
+          <button id="refresh-thumbs-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-sky-500/50 hover:bg-slate-800">
+            <i data-lucide="refresh-cw" class="h-3.5 w-3.5 text-sky-400"></i>
+            <span>更新縮圖</span>
+          </button>
+          <button id="stop-all-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20">
+            <i data-lucide="square" class="h-3.5 w-3.5"></i>
+            <span>停止分區串流</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="mt-3 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+        <!-- Prefecture Tabs -->
+        <div id="pref-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+
+        <!-- Search + Scene Filters -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 sm:w-64 sm:flex-none">
+            <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"></i>
+            <input id="search-input" type="text" placeholder="搜尋地名、車站、滑雪場、機場..." class="w-full rounded-lg border border-slate-800 bg-slate-900 py-1.5 pl-8 pr-8 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-sky-500 focus:ring-1 focus:ring-sky-500" />
+            <button id="clear-search-btn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" aria-label="清除搜尋">
+              <i data-lucide="x" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+          <div id="category-pills" class="flex flex-wrap items-center gap-1"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[1600px] space-y-8 px-4 py-6 sm:px-6">
+    <!-- Multi-View Pinned Wall -->
+    <section id="pinned-wall-section" class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/30">
+            <i data-lucide="layout-grid" class="h-4 w-4"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-white sm:text-base">同時觀測牆（已釘選）</h2>
+              <span id="pinned-count-badge" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-300">0 支</span>
+            </div>
+            <p class="text-xs text-slate-400">釘選任一縣市的攝影機即可在此同步即時監看，點擊卡片右下角可取消釘選或放大</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5 text-xs">
+            <button type="button" data-cols="2" class="wall-col-btn rounded-md px-2.5 py-1 font-medium transition">2 欄</button>
+            <button type="button" data-cols="3" class="wall-col-btn rounded-md px-2.5 py-1 font-medium transition">3 欄</button>
+            <button type="button" data-cols="4" class="wall-col-btn rounded-md px-2.5 py-1 font-medium transition">4 欄</button>
+          </div>
+          <button id="toggle-wall-play-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700">
+            <i data-lucide="pause" class="h-3.5 w-3.5"></i>
+            <span>全部暫停</span>
+          </button>
+          <button id="reset-pins-btn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:text-white">
+            <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+            <span>恢復預設</span>
+          </button>
+          <button id="clear-pins-btn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300">
+            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+            <span>清空</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="pinned-wall-grid" class="grid gap-3"></div>
+    </section>
+
+    <!-- Prefecture Sections Container -->
+    <div id="pref-sections-container" class="space-y-8"></div>
+  </main>
+
+  <!-- Theater Modal -->
+  <div id="theater-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="modal-pref-badge" class="shrink-0 rounded-md bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-300"></span>
+          <h3 id="modal-title" class="truncate text-sm font-bold text-white sm:text-base"></h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="modal-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700">
+            <i data-lucide="youtube" class="h-3.5 w-3.5 text-rose-400"></i>
+            <span class="hidden sm:inline">YouTube</span>
+          </a>
+          <a id="modal-tw-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700">
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-sky-400"></i>
+            <span class="hidden sm:inline">tw.live</span>
+          </a>
+          <button id="close-modal-btn" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white" aria-label="關閉放大視窗">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="modal-player-box" class="cam-aspect w-full bg-black"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-2.5 text-xs font-medium text-slate-100 shadow-xl backdrop-blur"></div>
+
+  <script>
+    const PREFECTURES = [{"id": "aomori", "name": "青森縣", "en": "Aomori", "url": "https://tw.live/japan/aomori/", "color": "sky", "desc": "津輕海峽、十和田湖、青森機場與岩木山"}, {"id": "iwate", "name": "岩手縣", "en": "Iwate", "url": "https://tw.live/japan/iwate/", "color": "emerald", "desc": "盛岡市區、岩手山、八幡平與夏油高原滑雪場"}, {"id": "akita", "name": "秋田縣", "en": "Akita", "url": "https://tw.live/japan/akita/", "color": "amber", "desc": "田澤湖、角館武家屋敷、秋田市區與秋田機場"}, {"id": "miyagi", "name": "宮城縣", "en": "Miyagi", "url": "https://tw.live/japan/miyagi/", "color": "indigo", "desc": "仙台車站、國分町、青葉城跡與松島灣"}, {"id": "yamagata", "name": "山形縣", "en": "Yamagata", "url": "https://tw.live/japan/yamagata/", "color": "rose", "desc": "藏王樹冰、銀山周邊與肘折溫泉、山寺與山形市區"}];
+    const CAMERAS_BY_PREF = {"aomori": [{"name": "青森站前港灣大橋", "ytId": "sSt19_O8Xyg", "twUrl": "https://tw.live/cam/?id=jpaomoristationbaybridgecctv", "thumb": "https://i.ytimg.com/vi/sSt19_O8Xyg/hqdefault.jpg"}, {"name": "青森柳町通與四號國道", "ytId": "XyqzzI_vSCo", "twUrl": "https://tw.live/cam/?id=jpaomoriyanagimachiroad4", "thumb": "https://i.ytimg.com/vi/XyqzzI_vSCo/hqdefault.jpg"}, {"name": "青森大谷青森機場", "ytId": "rlTJIjojl4w", "twUrl": "https://tw.live/cam/?id=aomoriairportterminal", "thumb": "https://i.ytimg.com/vi/rlTJIjojl4w/hqdefault.jpg"}, {"name": "青森十和田湖遊艇碼頭", "ytId": "trSGa-eTSrk", "twUrl": "https://tw.live/cam/?id=towadakomarina", "thumb": "https://i.ytimg.com/vi/trSGa-eTSrk/hqdefault.jpg"}, {"name": "青森五所川原市漆川", "ytId": "vXV0-kXR3zI", "twUrl": "https://tw.live/cam/?id=goshogawaraurushikawa", "thumb": "https://i.ytimg.com/vi/vXV0-kXR3zI/hqdefault.jpg"}, {"name": "青森青森機場跑道展望", "ytId": "pcA1VW0n7JU", "twUrl": "https://tw.live/cam/?id=aomoriairport", "thumb": "https://i.ytimg.com/vi/pcA1VW0n7JU/hqdefault.jpg"}, {"name": "五所川原蘋果園遠山", "ytId": "AYoirEcX01g", "twUrl": "https://tw.live/cam/?id=jpgoshogawaraappleorchardh", "thumb": "https://i.ytimg.com/vi/AYoirEcX01g/hqdefault.jpg"}, {"name": "青森弘前岩木山", "ytId": "3fkUS63eg-Y", "twUrl": "https://tw.live/cam/?id=aomorirokigisanmount", "thumb": "https://i.ytimg.com/vi/3fkUS63eg-Y/hqdefault.jpg"}, {"name": "青森市金澤町", "ytId": "js0kH8YC3Xk", "twUrl": "https://tw.live/cam/?id=aomorikanazawa", "thumb": "https://i.ytimg.com/vi/js0kH8YC3Xk/hqdefault.jpg"}, {"name": "青森十和田市東十一番町", "ytId": "Anc2xp-iR6s", "twUrl": "https://tw.live/cam/?id=towadahigashijuban", "thumb": "https://i.ytimg.com/vi/Anc2xp-iR6s/hqdefault.jpg"}, {"name": "青森今別町津輕半島海岸", "ytId": "sH2lD0rf5qE", "twUrl": "https://tw.live/cam/?id=imabetsutsugarupeninsula", "thumb": "https://i.ytimg.com/vi/sH2lD0rf5qE/hqdefault.jpg"}, {"name": "青森十和田市相坂高清水", "ytId": "fT-SgUz5p1w", "twUrl": "https://tw.live/cam/?id=towadaaisaka", "thumb": "https://i.ytimg.com/vi/fT-SgUz5p1w/hqdefault.jpg"}, {"name": "青森青森市浪岡市街", "ytId": "lbpKXWST3YI", "twUrl": "https://tw.live/cam/?id=aomorinamioka", "thumb": "https://i.ytimg.com/vi/lbpKXWST3YI/hqdefault.jpg"}], "iwate": [{"name": "岩手夏油高原滑雪場", "ytId": "rxjCkkyyUjs", "twUrl": "https://tw.live/cam/?id=getokogenski", "thumb": "https://i.ytimg.com/vi/rxjCkkyyUjs/hqdefault.jpg"}, {"name": "八幡平度假村滑雪場", "ytId": "IqJF7ZZF2zA", "twUrl": "https://tw.live/cam/?id=hachimantaipanorama", "thumb": "https://i.ytimg.com/vi/IqJF7ZZF2zA/hqdefault.jpg"}, {"name": "岩手盛岡開運橋", "ytId": "GWK_vKdKHmI", "twUrl": "https://tw.live/cam/?id=iwatemoriokacityview", "thumb": "https://i.ytimg.com/vi/GWK_vKdKHmI/hqdefault.jpg"}, {"name": "岩手八幡平下倉滑雪場", "ytId": "3FaGQLrDQRA", "twUrl": "https://tw.live/cam/?id=hachimantaishimokura", "thumb": "https://i.ytimg.com/vi/3FaGQLrDQRA/hqdefault.jpg"}, {"name": "岩手花卷花卷機場", "ytId": "GmPv1G6KV34", "twUrl": "https://tw.live/cam/?id=iwatehanamakiairport", "thumb": "https://i.ytimg.com/vi/GmPv1G6KV34/hqdefault.jpg"}, {"name": "岩手八幡平岩手山", "ytId": "wNm17Fe-Sto", "twUrl": "https://tw.live/cam/?id=iwatehachimantaiiwate", "thumb": "https://i.ytimg.com/vi/wNm17Fe-Sto/hqdefault.jpg"}, {"name": "岩手遠野荒神神社", "ytId": "RQ5h8JqpApQ", "twUrl": "https://tw.live/cam/?id=tonoorakamishrine", "thumb": "https://i.ytimg.com/vi/RQ5h8JqpApQ/hqdefault.jpg"}, {"name": "盛岡市遙望岩手山", "ytId": "MyplDDd84Fo", "twUrl": "https://tw.live/cam/?id=moriokaiwatesan", "thumb": "https://i.ytimg.com/vi/MyplDDd84Fo/hqdefault.jpg"}, {"name": "岩手花卷機場航廈停車場", "ytId": "ovSXEyjOPVA", "twUrl": "https://tw.live/cam/?id=hanamakiairportparking", "thumb": "https://i.ytimg.com/vi/ovSXEyjOPVA/hqdefault.jpg"}, {"name": "岩手花卷機場跑道展望", "ytId": "XHnrgK4sEDE", "twUrl": "https://tw.live/cam/?id=hanamakiairport", "thumb": "https://i.ytimg.com/vi/XHnrgK4sEDE/hqdefault.jpg"}, {"name": "盛岡上堂四號國道", "ytId": "p_JNS5w1dJQ", "twUrl": "https://tw.live/cam/?id=jpmoriokaroute4kamidoiwate", "thumb": "https://i.ytimg.com/vi/p_JNS5w1dJQ/hqdefault.jpg"}, {"name": "岩手盛岡市三割柄戶石", "ytId": "AobI-nPBIVY", "twUrl": "https://tw.live/cam/?id=moriokamitsuwari", "thumb": "https://i.ytimg.com/vi/AobI-nPBIVY/hqdefault.jpg"}, {"name": "盛岡市內丸街區", "ytId": "E_Erl9vPvAM", "twUrl": "https://tw.live/cam/?id=moriokauchimaru", "thumb": "https://i.ytimg.com/vi/E_Erl9vPvAM/hqdefault.jpg"}, {"name": "岩手膽澤郡金崎町田園", "ytId": "s22NyobKUes", "twUrl": "https://tw.live/cam/?id=kanegasakiiwate", "thumb": "https://i.ytimg.com/vi/s22NyobKUes/hqdefault.jpg"}, {"name": "岩手盛岡電視台總部", "ytId": "jybsTiu8WkI", "twUrl": "https://tw.live/cam/?id=moriokacitytviwate", "thumb": "https://i.ytimg.com/vi/jybsTiu8WkI/hqdefault.jpg"}, {"name": "岩手奧州膽澤本淨寺", "ytId": "nFhcKtH6s6I", "twUrl": "https://tw.live/cam/?id=iwateoshuhonjoji", "thumb": "https://i.ytimg.com/vi/nFhcKtH6s6I/hqdefault.jpg"}, {"name": "盛岡市役所內丸", "ytId": "TRHfUaAlFYo", "twUrl": "https://tw.live/cam/?id=moriokauchimaruview", "thumb": "https://i.ytimg.com/vi/TRHfUaAlFYo/hqdefault.jpg"}, {"name": "遠野河童淵", "ytId": "KS9ikfkX_PI", "twUrl": "https://tw.live/cam/?id=jpkappabuchi", "thumb": "https://i.ytimg.com/vi/KS9ikfkX_PI/hqdefault.jpg"}, {"name": "岩手一關千厩町山巒", "ytId": "P-2EMatXq8w", "twUrl": "https://tw.live/cam/?id=iwateichinosekisenmaya", "thumb": "https://i.ytimg.com/vi/P-2EMatXq8w/hqdefault.jpg"}, {"name": "岩手大船渡市豬頭", "ytId": "rNQOmSNzsOk", "twUrl": "https://tw.live/cam/?id=ofunatoinokashira", "thumb": "https://i.ytimg.com/vi/rNQOmSNzsOk/hqdefault.jpg"}, {"name": "岩手盛岡市綠丘", "ytId": "dCRUCSAarHE", "twUrl": "https://tw.live/cam/?id=moriokamidorigaoka", "thumb": "https://i.ytimg.com/vi/dCRUCSAarHE/hqdefault.jpg"}, {"name": "岩手奧州靈桃寺境內", "ytId": "EeTl2g34b5g", "twUrl": "https://tw.live/cam/?id=reitojitemple", "thumb": "https://i.ytimg.com/vi/EeTl2g34b5g/hqdefault.jpg"}, {"name": "岩手一關千廄町", "ytId": "DNPc4st19MQ", "twUrl": "https://tw.live/cam/?id=jpichinosekisenmayaskyiwate", "thumb": "https://i.ytimg.com/vi/DNPc4st19MQ/hqdefault.jpg"}, {"name": "岩手大船渡市區", "ytId": "5eVmtu5S0Ig", "twUrl": "https://tw.live/cam/?id=ofunatocitymit", "thumb": "https://i.ytimg.com/vi/5eVmtu5S0Ig/hqdefault.jpg"}, {"name": "岩手宮古宮古港", "ytId": "b4fafEFfDRw", "twUrl": "https://tw.live/cam/?id=iwatemiyakoport", "thumb": "https://i.ytimg.com/vi/b4fafEFfDRw/hqdefault.jpg"}, {"name": "久慈三陸海岸", "ytId": "QMDsbbG3RTE", "twUrl": "https://tw.live/cam/?id=jpkujicitycoastskylineiwate", "thumb": "https://i.ytimg.com/vi/QMDsbbG3RTE/hqdefault.jpg"}, {"name": "奧州國見平與栗駒山", "ytId": "1JUPn--Pku4", "twUrl": "https://tw.live/cam/?id=oshukunimidaira", "thumb": "https://i.ytimg.com/vi/1JUPn--Pku4/hqdefault.jpg"}, {"name": "岩手奧州市水澤市區", "ytId": "gVycZXz3QOw", "twUrl": "https://tw.live/cam/?id=oshumizusawa", "thumb": "https://i.ytimg.com/vi/gVycZXz3QOw/hqdefault.jpg"}, {"name": "岩手盛岡市大通商店街", "ytId": "rAjwwdx5F68", "twUrl": "https://tw.live/cam/?id=moriokaodori", "thumb": "https://i.ytimg.com/vi/rAjwwdx5F68/hqdefault.jpg"}, {"name": "岩手盛岡市西見前", "ytId": "_3sP2rAvz1I", "twUrl": "https://tw.live/cam/?id=moriokanishimirumae", "thumb": "https://i.ytimg.com/vi/_3sP2rAvz1I/hqdefault.jpg"}, {"name": "岩手宮古市刈屋田園", "ytId": "lNtHGJtmIwE", "twUrl": "https://tw.live/cam/?id=miyakokariya", "thumb": "https://i.ytimg.com/vi/lNtHGJtmIwE/hqdefault.jpg"}, {"name": "住田町氣仙川昭和橋", "ytId": "5LvLwe6cqtY", "twUrl": "https://tw.live/cam/?id=jpkesenriversumitaiwatecctv", "thumb": "https://i.ytimg.com/vi/5LvLwe6cqtY/hqdefault.jpg"}], "akita": [{"name": "秋田仙北田澤湖", "ytId": "qdOl_q1OzhU", "twUrl": "https://tw.live/cam/?id=laketazawa", "thumb": "https://i.ytimg.com/vi/qdOl_q1OzhU/hqdefault.jpg"}, {"name": "秋田角館武家屋敷通", "ytId": "NqMCWu_4QLY", "twUrl": "https://tw.live/cam/?id=kakunodatesamurai", "thumb": "https://i.ytimg.com/vi/NqMCWu_4QLY/hqdefault.jpg"}, {"name": "秋田車站前廣場", "ytId": "V4sgelp4rZk", "twUrl": "https://tw.live/cam/?id=akitastationplaza", "thumb": "https://i.ytimg.com/vi/V4sgelp4rZk/hqdefault.jpg"}, {"name": "秋田五城目町朝市通", "ytId": "SCn_OtGq8pQ", "twUrl": "https://tw.live/cam/?id=gojomeasaichi", "thumb": "https://i.ytimg.com/vi/SCn_OtGq8pQ/hqdefault.jpg"}, {"name": "秋田男鹿寒風山旋轉台", "ytId": "gdQ9Yv-du9g", "twUrl": "https://tw.live/cam/?id=akitaogakanpuzanrotary", "thumb": "https://i.ytimg.com/vi/gdQ9Yv-du9g/hqdefault.jpg"}, {"name": "秋田象潟合歡之丘休息站", "ytId": "hKQVYhxzmg4", "twUrl": "https://tw.live/cam/?id=kisakatanemunooka", "thumb": "https://i.ytimg.com/vi/hKQVYhxzmg4/hqdefault.jpg"}, {"name": "秋田雄和秋田機場", "ytId": "ADTnVxrJurk", "twUrl": "https://tw.live/cam/?id=akitaairportyuwa", "thumb": "https://i.ytimg.com/vi/ADTnVxrJurk/hqdefault.jpg"}, {"name": "秋田市區遠眺雄物川", "ytId": "63Q8D9EgJBo", "twUrl": "https://tw.live/cam/?id=jpakitacityaktradioheadquar", "thumb": "https://i.ytimg.com/vi/63Q8D9EgJBo/hqdefault.jpg"}, {"name": "秋田機場", "ytId": "UDBhQfvrWro", "twUrl": "https://tw.live/cam/?id=jpakitaairport", "thumb": "https://i.ytimg.com/vi/UDBhQfvrWro/hqdefault.jpg"}, {"name": "秋田秋田機場跑道展望", "ytId": "2EfwG0g0rW4", "twUrl": "https://tw.live/cam/?id=akitaairport", "thumb": "https://i.ytimg.com/vi/2EfwG0g0rW4/hqdefault.jpg"}, {"name": "秋田秋田市新屋扇町", "ytId": "hZQbcXsw-xM", "twUrl": "https://tw.live/cam/?id=arayaogimachi", "thumb": "https://i.ytimg.com/vi/hZQbcXsw-xM/hqdefault.jpg"}, {"name": "秋田能代市下野", "ytId": "CbhplGkFElU", "twUrl": "https://tw.live/cam/?id=noshiroshimono", "thumb": "https://i.ytimg.com/vi/CbhplGkFElU/hqdefault.jpg"}, {"name": "五城目朝市通二號", "ytId": "fVK3YUfUKuo", "twUrl": "https://tw.live/cam/?id=jpgojomemorningmarketstree", "thumb": "https://i.ytimg.com/vi/fVK3YUfUKuo/hqdefault.jpg"}, {"name": "八峰町小入川出海口", "ytId": "BBvzrh5dQFI", "twUrl": "https://tw.live/cam/?id=jpoirigawariverhappoakita", "thumb": "https://i.ytimg.com/vi/BBvzrh5dQFI/hqdefault.jpg"}, {"name": "秋田朝日放送電視台總部", "ytId": "JggH-oqueck", "twUrl": "https://tw.live/cam/?id=aabakita", "thumb": "https://i.ytimg.com/vi/JggH-oqueck/hqdefault.jpg"}, {"name": "秋田太平山休閒渡假公園", "ytId": "PCRH9_3COPU", "twUrl": "https://tw.live/cam/?id=akitataiheizanpark", "thumb": "https://i.ytimg.com/vi/PCRH9_3COPU/hqdefault.jpg"}, {"name": "秋田港", "ytId": "9mAiUwns4-o", "twUrl": "https://tw.live/cam/?id=jpakitaport", "thumb": "https://i.ytimg.com/vi/9mAiUwns4-o/hqdefault.jpg"}, {"name": "秋田秋田港塞利昂塔", "ytId": "J7_rWq_Owgc", "twUrl": "https://tw.live/cam/?id=akitaportseliontower", "thumb": "https://i.ytimg.com/vi/J7_rWq_Owgc/hqdefault.jpg"}, {"name": "仁賀保竹嶋潟滑板公園", "ytId": "Q1H9l7ypvlU", "twUrl": "https://tw.live/cam/?id=jptakeshimagataskateparknikaho", "thumb": "https://i.ytimg.com/vi/Q1H9l7ypvlU/hqdefault.jpg"}, {"name": "秋田阿仁川五味堀河畔", "ytId": "qBmXPx_p7zg", "twUrl": "https://tw.live/cam/?id=anigawagomibori", "thumb": "https://i.ytimg.com/vi/qBmXPx_p7zg/hqdefault.jpg"}], "miyagi": [{"name": "宮城仙台國分町", "ytId": "FH6zoggtuw0", "twUrl": "https://tw.live/cam/?id=miyagisendaikokubuncho", "thumb": "https://i.ytimg.com/vi/FH6zoggtuw0/hqdefault.jpg"}, {"name": "仙台車站西口廣場", "ytId": "AinAZQgQp_s", "twUrl": "https://tw.live/cam/?id=sendaistationfront", "thumb": "https://i.ytimg.com/vi/AinAZQgQp_s/hqdefault.jpg"}, {"name": "宮城仙台站前Mark One", "ytId": "rPAGOmumees", "twUrl": "https://tw.live/cam/?id=sendaimarkone", "thumb": "https://i.ytimg.com/vi/rPAGOmumees/hqdefault.jpg"}, {"name": "日本三景松島大觀莊", "ytId": "-t_6V7iJjGA", "twUrl": "https://tw.live/cam/?id=matsushimabay", "thumb": "https://i.ytimg.com/vi/-t_6V7iJjGA/hqdefault.jpg"}, {"name": "宮城鬼首溫泉滑雪場", "ytId": "YsCIVXI3qEg", "twUrl": "https://tw.live/cam/?id=onikoubeski", "thumb": "https://i.ytimg.com/vi/YsCIVXI3qEg/hqdefault.jpg"}, {"name": "仙台城跡大橋", "ytId": "2juaHARzTCg", "twUrl": "https://tw.live/cam/?id=sendaijoatoohashi", "thumb": "https://i.ytimg.com/vi/2juaHARzTCg/hqdefault.jpg"}, {"name": "仙台國際機場跑道", "ytId": "prhi5doir6U", "twUrl": "https://tw.live/cam/?id=sendaiairport", "thumb": "https://i.ytimg.com/vi/prhi5doir6U/hqdefault.jpg"}, {"name": "仙台北根黑松大道", "ytId": "UK9bAsWDwis", "twUrl": "https://tw.live/cam/?id=jpsendainigoromatsuroadmyg", "thumb": "https://i.ytimg.com/vi/UK9bAsWDwis/hqdefault.jpg"}, {"name": "仙台愛宕上杉通大道", "ytId": "MxgZz2Abc8k", "twUrl": "https://tw.live/cam/?id=sendaiatagokamisugi", "thumb": "https://i.ytimg.com/vi/MxgZz2Abc8k/hqdefault.jpg"}, {"name": "仙台青葉區八幡土橋通", "ytId": "loepTgVN21Q", "twUrl": "https://tw.live/cam/?id=sendaihachimandobashi", "thumb": "https://i.ytimg.com/vi/loepTgVN21Q/hqdefault.jpg"}, {"name": "宮城仙台東北大學青葉山", "ytId": "NuTt9nk5tMA", "twUrl": "https://tw.live/cam/?id=miyagiaobayamacampus", "thumb": "https://i.ytimg.com/vi/NuTt9nk5tMA/hqdefault.jpg"}, {"name": "仙台東二番丁通", "ytId": "9UNpXYB8rCQ", "twUrl": "https://tw.live/cam/?id=jpsendaihigashinibanchosenda", "thumb": "https://i.ytimg.com/vi/9UNpXYB8rCQ/hqdefault.jpg"}, {"name": "仙台青葉城跡伊達政宗像", "ytId": "Ado_7_DMTdc", "twUrl": "https://tw.live/cam/?id=sendaicastle", "thumb": "https://i.ytimg.com/vi/Ado_7_DMTdc/hqdefault.jpg"}, {"name": "川崎町小野湯田", "ytId": "R7JxBwNOiSg", "twUrl": "https://tw.live/cam/?id=kawasakionoyuda", "thumb": "https://i.ytimg.com/vi/R7JxBwNOiSg/hqdefault.jpg"}, {"name": "宮城遠田郡涌谷町田園", "ytId": "Xve_3uVTDWc", "twUrl": "https://tw.live/cam/?id=wakuyatown", "thumb": "https://i.ytimg.com/vi/Xve_3uVTDWc/hqdefault.jpg"}, {"name": "仙台愛宕上杉通昭和町交叉路口", "ytId": "4YC_spUJaTA", "twUrl": "https://tw.live/cam/?id=jpatagouesugistreetshowach", "thumb": "https://i.ytimg.com/vi/4YC_spUJaTA/hqdefault.jpg"}, {"name": "宮城名取閖上港", "ytId": "zRT3miyL4YA", "twUrl": "https://tw.live/cam/?id=jpyuriageportharbornatorimiyag", "thumb": "https://i.ytimg.com/vi/zRT3miyL4YA/hqdefault.jpg"}, {"name": "仙台北六番丁通厚生醫院", "ytId": "2VC5A-Ta0-8", "twUrl": "https://tw.live/cam/?id=sendaikitarokubanchi", "thumb": "https://i.ytimg.com/vi/2VC5A-Ta0-8/hqdefault.jpg"}, {"name": "氣仙沼本吉町衝浪海岸", "ytId": "jOcmIJJ97hA", "twUrl": "https://tw.live/cam/?id=kesennumamotoyoshisurf", "thumb": "https://i.ytimg.com/vi/jOcmIJJ97hA/hqdefault.jpg"}, {"name": "宮城柴田郡川崎町市街", "ytId": "nszb5hhIyYQ", "twUrl": "https://tw.live/cam/?id=kawasakimiyagi", "thumb": "https://i.ytimg.com/vi/nszb5hhIyYQ/hqdefault.jpg"}, {"name": "仙台若林區廣瀨川", "ytId": "eeSx9PCXZy0", "twUrl": "https://tw.live/cam/?id=jpsendaiwakabayashiskyweather", "thumb": "https://i.ytimg.com/vi/eeSx9PCXZy0/hqdefault.jpg"}, {"name": "仙台愛宕上杉通上杉六丁目交叉路口", "ytId": "E-LroqHlNjo", "twUrl": "https://tw.live/cam/?id=jpatagouesugistreetuesugi6", "thumb": "https://i.ytimg.com/vi/E-LroqHlNjo/hqdefault.jpg"}], "yamagata": [{"name": "藏王樹冰高原纜車站", "ytId": "rpHUbj-7pR0", "twUrl": "https://tw.live/cam/?id=jpzaojuhyokogenropewayyamag", "thumb": "https://i.ytimg.com/vi/rpHUbj-7pR0/hqdefault.jpg"}, {"name": "藏王溫泉中央纜車站", "ytId": "1vhtYFrjxBw", "twUrl": "https://tw.live/cam/?id=jpzaoonsencentralropewayyamag", "thumb": "https://i.ytimg.com/vi/1vhtYFrjxBw/hqdefault.jpg"}, {"name": "藏王溫泉中央滑雪場", "ytId": "416KwGEjTK4", "twUrl": "https://tw.live/cam/?id=jpzaoonsencentralskislopes", "thumb": "https://i.ytimg.com/vi/416KwGEjTK4/hqdefault.jpg"}, {"name": "山形藏王溫泉滑雪場", "ytId": "HupLpQ_BSXE", "twUrl": "https://tw.live/cam/?id=yamagatazaoonsensairesort", "thumb": "https://i.ytimg.com/vi/HupLpQ_BSXE/hqdefault.jpg"}, {"name": "藏王溫泉上之台滑雪場", "ytId": "DnrgCsF1nAM", "twUrl": "https://tw.live/cam/?id=jpzaoonsenuenodaiskibaseyamag", "thumb": "https://i.ytimg.com/vi/DnrgCsF1nAM/hqdefault.jpg"}, {"name": "藏王纜車山麓站", "ytId": "Rs4CcR79sWA", "twUrl": "https://tw.live/cam/?id=jpzaoropewaybasesnowtrail", "thumb": "https://i.ytimg.com/vi/Rs4CcR79sWA/hqdefault.jpg"}, {"name": "藏王溫泉木星雪道", "ytId": "D4YiBKIsZVA", "twUrl": "https://tw.live/cam/?id=zaoonsenjupiter", "thumb": "https://i.ytimg.com/vi/D4YiBKIsZVA/hqdefault.jpg"}, {"name": "藏王溫泉橫倉雪道", "ytId": "RHfXwQ-rF24", "twUrl": "https://tw.live/cam/?id=zaoonsenyokokura", "thumb": "https://i.ytimg.com/vi/RHfXwQ-rF24/hqdefault.jpg"}, {"name": "山寺立石寺仙山線", "ytId": "JlVhHPK4v4k", "twUrl": "https://tw.live/cam/?id=yamaderarailway", "thumb": "https://i.ytimg.com/vi/JlVhHPK4v4k/hqdefault.jpg"}, {"name": "山形藏王溫泉日出滑雪場", "ytId": "G-wKM6Dw3kA", "twUrl": "https://tw.live/cam/?id=zaosunriseski", "thumb": "https://i.ytimg.com/vi/G-wKM6Dw3kA/hqdefault.jpg"}, {"name": "藏王三五郎森林木屋", "ytId": "kHOpvP8_ff8", "twUrl": "https://tw.live/cam/?id=jpforestinnsangororestaurant", "thumb": "https://i.ytimg.com/vi/kHOpvP8_ff8/hqdefault.jpg"}, {"name": "藏王溫泉大森雪道", "ytId": "6cR55F-J4ps", "twUrl": "https://tw.live/cam/?id=jpzaoonsenomoriskiareatrail", "thumb": "https://i.ytimg.com/vi/6cR55F-J4ps/hqdefault.jpg"}, {"name": "山形藏王溫泉大鳥居前", "ytId": "JOnWbDgxw1M", "twUrl": "https://tw.live/cam/?id=zaodaitoriimae", "thumb": "https://i.ytimg.com/vi/JOnWbDgxw1M/hqdefault.jpg"}, {"name": "日本山形市區", "ytId": "Q_PU-u5z0RE", "twUrl": "https://tw.live/cam/?id=yamagatacitycenter", "thumb": "https://i.ytimg.com/vi/Q_PU-u5z0RE/hqdefault.jpg"}, {"name": "山形天童溫泉", "ytId": "kx5DvUJ-in8", "twUrl": "https://tw.live/cam/?id=tendokuanonsen", "thumb": "https://i.ytimg.com/vi/kx5DvUJ-in8/hqdefault.jpg"}, {"name": "山形大藏村肘折溫泉街", "ytId": "oH7FEhwoOqQ", "twUrl": "https://tw.live/cam/?id=hijiorionsen", "thumb": "https://i.ytimg.com/vi/oH7FEhwoOqQ/hqdefault.jpg"}, {"name": "山形機場跑道", "ytId": "CNIT7lJ36x8", "twUrl": "https://tw.live/cam/?id=yamagataairportrunway", "thumb": "https://i.ytimg.com/vi/CNIT7lJ36x8/hqdefault.jpg"}, {"name": "山形市表藏王", "ytId": "FWQd45oEBK0", "twUrl": "https://tw.live/cam/?id=omotezaoyamagata", "thumb": "https://i.ytimg.com/vi/FWQd45oEBK0/hqdefault.jpg"}, {"name": "山形市香澄町鈴蘭街商圈", "ytId": "uGTjHhL2SpM", "twUrl": "https://tw.live/cam/?id=yamagatakasumichosuzuran", "thumb": "https://i.ytimg.com/vi/uGTjHhL2SpM/hqdefault.jpg"}, {"name": "山形市區旅篭町街道", "ytId": "ZZsOemx6CyE", "twUrl": "https://tw.live/cam/?id=yamagatahatagomachidori", "thumb": "https://i.ytimg.com/vi/ZZsOemx6CyE/hqdefault.jpg"}, {"name": "大藏村肘折溫泉", "ytId": "6KxuY9rgBwY", "twUrl": "https://tw.live/cam/?id=jphijiorionsenokura", "thumb": "https://i.ytimg.com/vi/6KxuY9rgBwY/hqdefault.jpg"}, {"name": "山形天童將棋之鄉", "ytId": "YTLiPrL8Tes", "twUrl": "https://tw.live/cam/?id=tendokuwanomachi", "thumb": "https://i.ytimg.com/vi/YTLiPrL8Tes/hqdefault.jpg"}, {"name": "山形市香澄町鈴蘭通", "ytId": "5t94xWcutyw", "twUrl": "https://tw.live/cam/?id=yamagatakasumichostreet", "thumb": "https://i.ytimg.com/vi/5t94xWcutyw/hqdefault.jpg"}, {"name": "山形天童水晶山麓", "ytId": "BYS5DTk0lWU", "twUrl": "https://tw.live/cam/?id=tendosuishozan", "thumb": "https://i.ytimg.com/vi/BYS5DTk0lWU/hqdefault.jpg"}, {"name": "山形莊內機場跑道展望", "ytId": "v9TQTWPfaP0", "twUrl": "https://tw.live/cam/?id=shonai_airport", "thumb": "https://i.ytimg.com/vi/v9TQTWPfaP0/hqdefault.jpg"}, {"name": "山形米澤市區", "ytId": "DWdptTYerA8", "twUrl": "https://tw.live/cam/?id=yonezawacityview", "thumb": "https://i.ytimg.com/vi/DWdptTYerA8/hqdefault.jpg"}, {"name": "山形須川藏王連峰", "ytId": "K0aKsmCk9MI", "twUrl": "https://tw.live/cam/?id=jpsukawariverupperzaoyamagata", "thumb": "https://i.ytimg.com/vi/K0aKsmCk9MI/hqdefault.jpg"}, {"name": "山形市荒楯町", "ytId": "5ux5AP2slpQ", "twUrl": "https://tw.live/cam/?id=yamagataaratatemachi", "thumb": "https://i.ytimg.com/vi/5ux5AP2slpQ/hqdefault.jpg"}, {"name": "山形旅篭町市區街道", "ytId": "J56hFFHTfls", "twUrl": "https://tw.live/cam/?id=yamagatahatagomachi", "thumb": "https://i.ytimg.com/vi/J56hFFHTfls/hqdefault.jpg"}, {"name": "山形市下東山", "ytId": "KY0sofmG2Q0", "twUrl": "https://tw.live/cam/?id=yamagatashimohigashiyama", "thumb": "https://i.ytimg.com/vi/KY0sofmG2Q0/hqdefault.jpg"}, {"name": "山形天童市廣重美術館前", "ytId": "Xch7j_q8D0s", "twUrl": "https://tw.live/cam/?id=tendohiroshigemuseum", "thumb": "https://i.ytimg.com/vi/Xch7j_q8D0s/hqdefault.jpg"}, {"name": "山形機場跑道展望", "ytId": "log3DCKyMwI", "twUrl": "https://tw.live/cam/?id=yamagataairportybc", "thumb": "https://i.ytimg.com/vi/log3DCKyMwI/hqdefault.jpg"}, {"name": "山形河北町谷地月山堂", "ytId": "besDYaIFles", "twUrl": "https://tw.live/cam/?id=kahokuyachigassando", "thumb": "https://i.ytimg.com/vi/besDYaIFles/hqdefault.jpg"}, {"name": "大石田町最上川畔", "ytId": "6c_pXqbvKKs", "twUrl": "https://tw.live/cam/?id=oishidashimogamigawa", "thumb": "https://i.ytimg.com/vi/6c_pXqbvKKs/hqdefault.jpg"}, {"name": "舟形町小國川長尾橋", "ytId": "Dq-S5GhlqGk", "twUrl": "https://tw.live/cam/?id=jpfunagataminagaoabashiyamag", "thumb": "https://i.ytimg.com/vi/Dq-S5GhlqGk/hqdefault.jpg"}, {"name": "山形市城西町", "ytId": "p2ZCGwP9wkQ", "twUrl": "https://tw.live/cam/?id=yamagatashijoseicho", "thumb": "https://i.ytimg.com/vi/p2ZCGwP9wkQ/hqdefault.jpg"}, {"name": "山形東根山形機場", "ytId": "Isq5rcjqj8I", "twUrl": "https://tw.live/cam/?id=yamagataairporthigashine", "thumb": "https://i.ytimg.com/vi/Isq5rcjqj8I/hqdefault.jpg"}, {"name": "山形大學前小白川町", "ytId": "0bwKyu--JjQ", "twUrl": "https://tw.live/cam/?id=yamagataunivkojirakawa", "thumb": "https://i.ytimg.com/vi/0bwKyu--JjQ/hqdefault.jpg"}, {"name": "山形市美畑町", "ytId": "U9IVly0MeMU", "twUrl": "https://tw.live/cam/?id=yamagatamihata", "thumb": "https://i.ytimg.com/vi/U9IVly0MeMU/hqdefault.jpg"}, {"name": "南陽椚塚赤湯溫泉", "ytId": "41FS7Jz2kAk", "twUrl": "https://tw.live/cam/?id=nanyokunugizuka", "thumb": "https://i.ytimg.com/vi/41FS7Jz2kAk/hqdefault.jpg"}, {"name": "山形酒田山居町", "ytId": "oXrkEbPaj2o", "twUrl": "https://tw.live/cam/?id=sakatasankyo", "thumb": "https://i.ytimg.com/vi/oXrkEbPaj2o/hqdefault.jpg"}, {"name": "山形鶴岡市白山興野", "ytId": "LQbm8mkqOSA", "twUrl": "https://tw.live/cam/?id=tsuruokahakusankoya", "thumb": "https://i.ytimg.com/vi/LQbm8mkqOSA/hqdefault.jpg"}, {"name": "山形市下反田藏王連峰", "ytId": "BNLjtXplFcM", "twUrl": "https://tw.live/cam/?id=yamagatashimohandazao", "thumb": "https://i.ytimg.com/vi/BNLjtXplFcM/hqdefault.jpg"}, {"name": "山形河北町薰風小道", "ytId": "DTxIZ-aYPjA", "twUrl": "https://tw.live/cam/?id=kahokukunpunokomichi", "thumb": "https://i.ytimg.com/vi/DTxIZ-aYPjA/hqdefault.jpg"}, {"name": "鶴岡市加茂水族館", "ytId": "1QqSf2CNuZw", "twUrl": "https://tw.live/cam/?id=tsuruokakamo", "thumb": "https://i.ytimg.com/vi/1QqSf2CNuZw/hqdefault.jpg"}, {"name": "大石田町甑岳", "ytId": "EnaUblVgIvs", "twUrl": "https://tw.live/cam/?id=oishidakoshikidake", "thumb": "https://i.ytimg.com/vi/EnaUblVgIvs/hqdefault.jpg"}, {"name": "山形茜之丘西旁道", "ytId": "N5mSuRpWsFs", "twUrl": "https://tw.live/cam/?id=jpyamagataakanegaokawestbypas", "thumb": "https://i.ytimg.com/vi/N5mSuRpWsFs/hqdefault.jpg"}, {"name": "山形市南館南沼原", "ytId": "4yH9vuAgDq8", "twUrl": "https://tw.live/cam/?id=yamagataminamikan", "thumb": "https://i.ytimg.com/vi/4yH9vuAgDq8/hqdefault.jpg"}, {"name": "山形市城西町市街", "ytId": "nRj9_pClMUY", "twUrl": "https://tw.live/cam/?id=yamagatajoseichoview", "thumb": "https://i.ytimg.com/vi/nRj9_pClMUY/hqdefault.jpg"}, {"name": "山形寒河江市日田五反", "ytId": "GNmf-DkE7as", "twUrl": "https://tw.live/cam/?id=sagaenittagotan", "thumb": "https://i.ytimg.com/vi/GNmf-DkE7as/hqdefault.jpg"}, {"name": "山形鶴岡加茂水族館二號", "ytId": "NTpwTAImNfU", "twUrl": "https://tw.live/cam/?id=yamagatakamoaquarium2", "thumb": "https://i.ytimg.com/vi/NTpwTAImNfU/hqdefault.jpg"}, {"name": "山形河北町紅花之鄉", "ytId": "wwS3PKaiT9c", "twUrl": "https://tw.live/cam/?id=kahokubenibanatown", "thumb": "https://i.ytimg.com/vi/wwS3PKaiT9c/hqdefault.jpg"}, {"name": "村山東澤玫瑰公園通", "ytId": "7s0HiKYXjy0", "twUrl": "https://tw.live/cam/?id=jpmurayamarosepark", "thumb": "https://i.ytimg.com/vi/7s0HiKYXjy0/hqdefault.jpg"}, {"name": "山形高畠町福澤南", "ytId": "Enh0gWHv2WE", "twUrl": "https://tw.live/cam/?id=takahatafukuzawa", "thumb": "https://i.ytimg.com/vi/Enh0gWHv2WE/hqdefault.jpg"}, {"name": "山形酒田山居町街道", "ytId": "OozjynN_Dd4", "twUrl": "https://tw.live/cam/?id=yamagatasakatasankyo", "thumb": "https://i.ytimg.com/vi/OozjynN_Dd4/hqdefault.jpg"}, {"name": "山形市茜之丘", "ytId": "qgXRhk2eKDA", "twUrl": "https://tw.live/cam/?id=yamagataakanegaoka", "thumb": "https://i.ytimg.com/vi/qgXRhk2eKDA/hqdefault.jpg"}, {"name": "山形西置賜郡白鷹町乙", "ytId": "gV8V7ySSdwg", "twUrl": "https://tw.live/cam/?id=shiratakachootsu", "thumb": "https://i.ytimg.com/vi/gV8V7ySSdwg/hqdefault.jpg"}, {"name": "山形長井市本町", "ytId": "Bbynv0Oat30", "twUrl": "https://tw.live/cam/?id=nagaihonmachi", "thumb": "https://i.ytimg.com/vi/Bbynv0Oat30/hqdefault.jpg"}, {"name": "山形市檀野前直賣所", "ytId": "UVOeeuiXKLk", "twUrl": "https://tw.live/cam/?id=yamagatadannomaemarket", "thumb": "https://i.ytimg.com/vi/UVOeeuiXKLk/hqdefault.jpg"}, {"name": "酒田最上川下安町河口", "ytId": "lTQbFUAgy6Q", "twUrl": "https://tw.live/cam/?id=sakatashimoancho", "thumb": "https://i.ytimg.com/vi/lTQbFUAgy6Q/hqdefault.jpg"}, {"name": "山形市南館大通", "ytId": "_HfDUXhh7cI", "twUrl": "https://tw.live/cam/?id=yamagataminamikanodori", "thumb": "https://i.ytimg.com/vi/_HfDUXhh7cI/hqdefault.jpg"}, {"name": "山形河北町谷地甲", "ytId": "dUQcSrjehoo", "twUrl": "https://tw.live/cam/?id=kahokuyachiko", "thumb": "https://i.ytimg.com/vi/dUQcSrjehoo/hqdefault.jpg"}, {"name": "山形東村山郡中山町長崎", "ytId": "D5jOp7Yu7nU", "twUrl": "https://tw.live/cam/?id=nakayamanagasaki", "thumb": "https://i.ytimg.com/vi/D5jOp7Yu7nU/hqdefault.jpg"}, {"name": "山形天童市亂川", "ytId": "nc1wo-R94ac", "twUrl": "https://tw.live/cam/?id=tendoramidagawa", "thumb": "https://i.ytimg.com/vi/nc1wo-R94ac/hqdefault.jpg"}, {"name": "山形長井市平山", "ytId": "nFihncqH-zc", "twUrl": "https://tw.live/cam/?id=nagaihirayama", "thumb": "https://i.ytimg.com/vi/nFihncqH-zc/hqdefault.jpg"}, {"name": "山形鶴岡加茂水族館道路", "ytId": "P1mBHSLLMwc", "twUrl": "https://tw.live/cam/?id=tsuruokakamoaquarium3", "thumb": "https://i.ytimg.com/vi/P1mBHSLLMwc/hqdefault.jpg"}, {"name": "上山猿倉滑雪場中央雪道", "ytId": "JC2D_CayRN4", "twUrl": "https://tw.live/cam/?id=sarukurasnowpark", "thumb": "https://i.ytimg.com/vi/JC2D_CayRN4/hqdefault.jpg"}, {"name": "山形市籠田町", "ytId": "goqZDAtqlYs", "twUrl": "https://tw.live/cam/?id=yamagatakagota", "thumb": "https://i.ytimg.com/vi/goqZDAtqlYs/hqdefault.jpg"}, {"name": "山形河北町甑岳", "ytId": "ggLfFbbWfTY", "twUrl": "https://tw.live/cam/?id=kahokukoshikidake", "thumb": "https://i.ytimg.com/vi/ggLfFbbWfTY/hqdefault.jpg"}, {"name": "山形市檀野前水田", "ytId": "KNRimgRcunU", "twUrl": "https://tw.live/cam/?id=yamagatadannomae", "thumb": "https://i.ytimg.com/vi/KNRimgRcunU/hqdefault.jpg"}, {"name": "山邊町大蕨梯田", "ytId": "H__iVMg6pY0", "twUrl": "https://tw.live/cam/?id=yamanobeowarabiterrace", "thumb": "https://i.ytimg.com/vi/H__iVMg6pY0/hqdefault.jpg"}, {"name": "山形市村木澤", "ytId": "h_4l2McOaDs", "twUrl": "https://tw.live/cam/?id=yamagatamurakisawa", "thumb": "https://i.ytimg.com/vi/h_4l2McOaDs/hqdefault.jpg"}, {"name": "山形鶴岡加茂水族館入口", "ytId": "MBO7L2m2tv8", "twUrl": "https://tw.live/cam/?id=yamagatakamoaquariumentrance", "thumb": "https://i.ytimg.com/vi/MBO7L2m2tv8/hqdefault.jpg"}, {"name": "山形鶴岡加茂水族館", "ytId": "0pS-6MXO5zQ", "twUrl": "https://tw.live/cam/?id=yamagatakamoaquarium", "thumb": "https://i.ytimg.com/vi/0pS-6MXO5zQ/hqdefault.jpg"}, {"name": "山形市檀野前市街", "ytId": "_fAgA3NQ8as", "twUrl": "https://tw.live/cam/?id=yamagatadannomaecity", "thumb": "https://i.ytimg.com/vi/_fAgA3NQ8as/hqdefault.jpg"}]};
+    const DEFAULT_PINNED = ["sSt19_O8Xyg", "MyplDDd84Fo", "NqMCWu_4QLY", "AinAZQgQp_s", "rPAGOmumees", "rpHUbj-7pR0"];
+
+    const CATEGORIES = [
+      { id: 'all', label: '全部場景', keywords: [] },
+      { id: 'ski', label: '滑雪・山岳', keywords: ['滑雪', '纜車', '樹冰', '雪道', '山', '高原', '森'] },
+      { id: 'airport', label: '機場', keywords: ['機場', '跑道'] },
+      { id: 'city', label: '車站・市區', keywords: ['車站', '站前', '市區', '國道', '通', '街', '大道', '路口', '役所', '大橋'] },
+      { id: 'nature', label: '溫泉・海港・湖泊', keywords: ['溫泉', '港', '海岸', '湖', '川', '松島', '水族館', '河口'] }
+    ];
+
+    const COLOR_MAP = {
+      sky: { badge: 'bg-sky-500/15 text-sky-300 ring-sky-500/30', border: 'border-sky-500/30', dot: 'bg-sky-400' },
+      emerald: { badge: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30', border: 'border-emerald-500/30', dot: 'bg-emerald-400' },
+      amber: { badge: 'bg-amber-500/15 text-amber-300 ring-amber-500/30', border: 'border-amber-500/30', dot: 'bg-amber-400' },
+      indigo: { badge: 'bg-indigo-500/15 text-indigo-300 ring-indigo-500/30', border: 'border-indigo-500/30', dot: 'bg-indigo-400' },
+      rose: { badge: 'bg-rose-500/15 text-rose-300 ring-rose-500/30', border: 'border-rose-500/30', dot: 'bg-rose-400' }
+    };
+
+    // Flatten lookup
+    const CAM_MAP = {};
+    PREFECTURES.forEach(p => {
+      (CAMERAS_BY_PREF[p.id] || []).forEach(c => {
+        CAM_MAP[c.ytId] = { ...c, prefId: p.id, prefName: p.name, prefColor: p.color };
+      });
+    });
+
+    function loadPinned() {
+      try {
+        const raw = localStorage.getItem('tohoku_pinned_cams_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.filter(id => Boolean(CAM_MAP[id]));
+          }
+        }
+      } catch (e) {}
+      return [...DEFAULT_PINNED];
+    }
+
+    function savePinned(ids) {
+      try {
+        localStorage.setItem('tohoku_pinned_cams_v1', JSON.stringify(ids));
+      } catch (e) {}
+    }
+
+    const state = {
+      activePref: 'all',
+      searchQuery: '',
+      categoryFilter: 'all',
+      pinnedIds: loadPinned(),
+      wallColumns: 3,
+      wallPlaying: true,
+      playingIds: new Set(),
+      collapsedPrefs: new Set(),
+      thumbBust: Date.now()
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateClock() {
+      const el = document.getElementById('jst-clock');
+      if (!el) return;
+      try {
+        const now = new Date();
+        el.textContent = now.toLocaleTimeString('zh-TW', {
+          timeZone: 'Asia/Tokyo',
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      } catch (e) {
+        el.textContent = new Date().toTimeString().slice(0, 8);
+      }
+    }
+
+    function matchesFilters(cam) {
+      if (state.searchQuery.trim()) {
+        const q = state.searchQuery.trim().toLowerCase();
+        const hay = (cam.name + ' ' + cam.prefName).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (state.categoryFilter !== 'all') {
+        const cat = CATEGORIES.find(c => c.id === state.categoryFilter);
+        if (cat && cat.keywords.length > 0) {
+          if (!cat.keywords.some(kw => cam.name.includes(kw))) return false;
+        }
+      }
+      return true;
+    }
+
+    function renderPrefTabs() {
+      const container = document.getElementById('pref-tabs');
+      const total = Object.values(CAMERAS_BY_PREF).reduce((s, arr) => s + arr.length, 0);
+      const tabs = [{ id: 'all', name: '全部五縣市', count: total }, ...PREFECTURES.map(p => ({
+        id: p.id,
+        name: p.name,
+        count: (CAMERAS_BY_PREF[p.id] || []).length
+      }))];
+
+      container.innerHTML = tabs.map(t => {
+        const active = state.activePref === t.id;
+        return `
+          <button type="button" data-pref="${t.id}" class="pref-tab shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+            active
+              ? 'bg-sky-500 text-slate-950 shadow-sm shadow-sky-500/25'
+              : 'border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 hover:text-white'
+          }">
+            <span>${escapeHtml(t.name)}</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+              active ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'
+            }">${t.count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = CATEGORIES.map(c => {
+        const active = state.categoryFilter === c.id;
+        return `
+          <button type="button" data-cat="${c.id}" class="cat-pill rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+            active
+              ? 'bg-indigo-500/25 text-indigo-200 ring-1 ring-indigo-400/50'
+              : 'border border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200'
+          }">${escapeHtml(c.label)}</button>
+        `;
+      }).join('');
+    }
+
+    function renderPinnedWall() {
+      const grid = document.getElementById('pinned-wall-grid');
+      const badge = document.getElementById('pinned-count-badge');
+      const toggleBtn = document.getElementById('toggle-wall-play-btn');
+
+      badge.textContent = `${state.pinnedIds.length} 支`;
+
+      // Column buttons styling
+      document.querySelectorAll('.wall-col-btn').forEach(btn => {
+        const cols = Number(btn.getAttribute('data-cols'));
+        if (cols === state.wallColumns) {
+          btn.className = 'wall-col-btn rounded-md px-2.5 py-1 font-medium transition bg-sky-500 text-slate-950';
+        } else {
+          btn.className = 'wall-col-btn rounded-md px-2.5 py-1 font-medium transition text-slate-400 hover:text-white';
+        }
+      });
+
+      toggleBtn.innerHTML = state.wallPlaying
+        ? '<i data-lucide="pause" class="h-3.5 w-3.5"></i><span>全部暫停</span>'
+        : '<i data-lucide="play" class="h-3.5 w-3.5"></i><span>全部播放</span>';
+
+      const colClass =
+        state.wallColumns === 2
+          ? 'grid-cols-1 md:grid-cols-2'
+          : state.wallColumns === 4
+          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+          : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3';
+      grid.className = `grid gap-3 ${colClass}`;
+
+      if (state.pinnedIds.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 py-10 text-center">
+            <i data-lucide="pin" class="mb-2 h-6 w-6 text-slate-500"></i>
+            <p class="text-sm font-medium text-slate-300">尚未釘選任何即時影像</p>
+            <p class="mt-1 text-xs text-slate-500">請從下方各縣市分區點擊「釘選」加入同時觀測牆，或點擊右上角「恢復預設」</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = state.pinnedIds.map(id => {
+        const cam = CAM_MAP[id];
+        if (!cam) return '';
+        const cStyle = COLOR_MAP[cam.prefColor] || COLOR_MAP.sky;
+        return `
+          <div class="group overflow-hidden rounded-xl border border-slate-800 bg-slate-950 shadow-sm transition hover:border-slate-700">
+            <div class="relative cam-aspect w-full bg-black">
+              ${
+                state.wallPlaying
+                  ? `<iframe class="h-full w-full" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${cam.ytId}?autoplay=1&mute=1&rel=0" title="${escapeHtml(cam.name)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+                  : `<img src="${cam.thumb}?t=${state.thumbBust}" alt="${escapeHtml(cam.name)}" class="h-full w-full object-cover opacity-80" loading="lazy" />
+                     <div class="absolute inset-0 flex items-center justify-center bg-black/40">
+                       <span class="rounded-full bg-slate-900/90 px-3 py-1 text-xs text-slate-300 ring-1 ring-slate-700">已暫停串流</span>
+                     </div>`
+              }
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ring-1 ${cStyle.badge}">${escapeHtml(cam.prefName)}</span>
+                <span class="truncate text-xs font-semibold text-slate-100" title="${escapeHtml(cam.name)}">${escapeHtml(cam.name)}</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-1">
+                <button type="button" data-action="modal" data-id="${cam.ytId}" class="rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white" title="放大檢視">
+                  <i data-lucide="maximize-2" class="h-3.5 w-3.5"></i>
+                </button>
+                <a href="${cam.twUrl}" target="_blank" rel="noopener noreferrer" class="rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-sky-400" title="前往 tw.live 原頁面">
+                  <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+                </a>
+                <button type="button" data-action="unpin" data-id="${cam.ytId}" class="rounded p-1 text-amber-400 transition hover:bg-slate-800 hover:text-rose-400" title="從觀測牆移除">
+                  <i data-lucide="pin-off" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPrefSections() {
+      const container = document.getElementById('pref-sections-container');
+      const targetPrefs = state.activePref === 'all'
+        ? PREFECTURES
+        : PREFECTURES.filter(p => p.id === state.activePref);
+
+      let totalMatched = 0;
+
+      const html = targetPrefs.map(pref => {
+        const rawList = (CAMERAS_BY_PREF[pref.id] || []).map(c => ({ ...c, prefId: pref.id, prefName: pref.name, prefColor: pref.color }));
+        const filtered = rawList.filter(matchesFilters);
+        totalMatched += filtered.length;
+
+        if ((state.searchQuery.trim() || state.categoryFilter !== 'all') && filtered.length === 0) {
+          return '';
+        }
+
+        const cStyle = COLOR_MAP[pref.color] || COLOR_MAP.sky;
+        const isCollapsed = state.collapsedPrefs.has(pref.id);
+        const playingInPref = filtered.filter(c => state.playingIds.has(c.ytId)).length;
+
+        return `
+          <section id="section-${pref.id}" class="rounded-2xl border border-slate-800/90 bg-slate-900/40 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 ${isCollapsed ? '' : 'mb-4'}">
+              <div class="flex items-center gap-3">
+                <button type="button" data-action="toggle-collapse" data-pref="${pref.id}" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 transition hover:border-slate-700 hover:text-white" title="${isCollapsed ? '展開分區' : '摺疊分區'}">
+                  <i data-lucide="${isCollapsed ? 'chevron-right' : 'chevron-down'}" class="h-4 w-4"></i>
+                </button>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="h-2.5 w-2.5 rounded-full ${cStyle.dot}"></span>
+                    <h2 class="text-base font-bold text-white sm:text-lg">${escapeHtml(pref.name)} <span class="text-xs font-normal text-slate-400">${escapeHtml(pref.en)}</span></h2>
+                    <span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${cStyle.badge}">${filtered.length} 支影像</span>
+                    ${playingInPref > 0 ? `<span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300">播放中 ${playingInPref}</span>` : ''}
+                  </div>
+                  <p class="mt-0.5 text-xs text-slate-400">${escapeHtml(pref.desc)}</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-action="play-batch" data-pref="${pref.id}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-sky-500/50 hover:bg-slate-700">
+                  <i data-lucide="play" class="h-3.5 w-3.5 text-emerald-400"></i>
+                  <span>播放前 6 支</span>
+                </button>
+                ${
+                  playingInPref > 0
+                    ? `<button type="button" data-action="stop-pref" data-pref="${pref.id}" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20">
+                         <i data-lucide="square" class="h-3.5 w-3.5"></i>
+                         <span>停止本區</span>
+                       </button>`
+                    : ''
+                }
+                <a href="${pref.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-slate-400 transition hover:border-slate-700 hover:text-sky-300">
+                  <span>tw.live 原頁</span>
+                  <i data-lucide="external-link" class="h-3 w-3"></i>
+                </a>
+              </div>
+            </div>
+
+            ${
+              isCollapsed
+                ? ''
+                : `<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    ${filtered.map(cam => {
+                      const isPlaying = state.playingIds.has(cam.ytId);
+                      const isPinned = state.pinnedIds.includes(cam.ytId);
+                      return `
+                        <article class="group flex flex-col overflow-hidden rounded-xl border ${isPlaying ? 'border-emerald-500/40' : 'border-slate-800'} bg-slate-950 transition hover:border-slate-700">
+                          <div class="relative cam-aspect w-full bg-slate-900">
+                            ${
+                              isPlaying
+                                ? `<iframe class="h-full w-full" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${cam.ytId}?autoplay=1&mute=1&rel=0" title="${escapeHtml(cam.name)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+                                : `<img src="${cam.thumb}?t=${state.thumbBust}" alt="${escapeHtml(cam.name)}" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" loading="lazy" />
+                                   <button type="button" data-action="play" data-id="${cam.ytId}" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/35 opacity-90 transition hover:bg-slate-950/20" aria-label="播放 ${escapeHtml(cam.name)}">
+                                     <span class="flex h-11 w-11 items-center justify-center rounded-full bg-sky-500/90 text-slate-950 shadow-lg transition group-hover:scale-110">
+                                       <i data-lucide="play" class="h-5 w-5 fill-current ml-0.5"></i>
+                                     </span>
+                                     <span class="mt-1.5 rounded-full bg-slate-950/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-200">點擊載入即時串流</span>
+                                   </button>`
+                            }
+                            ${
+                              isPinned
+                                ? `<span class="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-amber-500/90 px-1.5 py-0.5 text-[10px] font-bold text-slate-950 shadow">已釘選</span>`
+                                : ''
+                            }
+                          </div>
+                          <div class="flex flex-1 items-center justify-between gap-2 px-3 py-2.5">
+                            <h3 class="truncate text-xs font-semibold text-slate-100" title="${escapeHtml(cam.name)}">${escapeHtml(cam.name)}</h3>
+                            <div class="flex shrink-0 items-center gap-1">
+                              ${
+                                isPlaying
+                                  ? `<button type="button" data-action="stop" data-id="${cam.ytId}" class="rounded p-1 text-emerald-400 transition hover:bg-slate-800 hover:text-rose-400" title="停止串流">
+                                       <i data-lucide="square" class="h-3.5 w-3.5"></i>
+                                     </button>`
+                                  : ''
+                              }
+                              <button type="button" data-action="${isPinned ? 'unpin' : 'pin'}" data-id="${cam.ytId}" class="rounded p-1 transition hover:bg-slate-800 ${
+                                isPinned ? 'text-amber-400' : 'text-slate-400 hover:text-amber-300'
+                              }" title="${isPinned ? '從觀測牆移除' : '釘選至上方觀測牆'}">
+                                <i data-lucide="${isPinned ? 'pin-off' : 'pin'}" class="h-3.5 w-3.5"></i>
+                              </button>
+                              <button type="button" data-action="modal" data-id="${cam.ytId}" class="rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white" title="放大檢視">
+                                <i data-lucide="maximize-2" class="h-3.5 w-3.5"></i>
+                              </button>
+                              <a href="https://www.youtube.com/watch?v=${cam.ytId}" target="_blank" rel="noopener noreferrer" class="rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-rose-400" title="在 YouTube 開啟">
+                                <i data-lucide="youtube" class="h-3.5 w-3.5"></i>
+                              </a>
+                            </div>
+                          </div>
+                        </article>
+                      `;
+                    }).join('')}
+                  </div>`
+            }
+          </section>
+        `;
+      }).join('');
+
+      if (totalMatched === 0) {
+        container.innerHTML = `
+          <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/30 py-16 text-center">
+            <i data-lucide="search-x" class="mb-3 h-8 w-8 text-slate-500"></i>
+            <p class="text-sm font-semibold text-slate-200">找不到符合條件的即時影像</p>
+            <p class="mt-1 text-xs text-slate-400">請嘗試清除關鍵字或切換其他縣市與場景篩選</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = html;
+      }
+    }
+
+    function openModal(id) {
+      const cam = CAM_MAP[id];
+      if (!cam) return;
+      document.getElementById('modal-pref-badge').textContent = cam.prefName;
+      document.getElementById('modal-title').textContent = cam.name;
+      document.getElementById('modal-yt-link').href = `https://www.youtube.com/watch?v=${cam.ytId}`;
+      document.getElementById('modal-tw-link').href = cam.twUrl;
+      document.getElementById('modal-player-box').innerHTML = `
+        <iframe class="h-full w-full" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${cam.ytId}?autoplay=1&rel=0" title="${escapeHtml(cam.name)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      `;
+      const modal = document.getElementById('theater-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('theater-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('modal-player-box').innerHTML = '';
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderAll() {
+      renderPrefTabs();
+      renderCategoryPills();
+      renderPinnedWall();
+      renderPrefSections();
+      refreshIcons();
+    }
+
+    // Event Delegation
+    document.addEventListener('click', e => {
+      const prefTab = e.target.closest('.pref-tab');
+      if (prefTab) {
+        state.activePref = prefTab.getAttribute('data-pref');
+        renderAll();
+        return;
+      }
+
+      const catPill = e.target.closest('.cat-pill');
+      if (catPill) {
+        state.categoryFilter = catPill.getAttribute('data-cat');
+        renderAll();
+        return;
+      }
+
+      const colBtn = e.target.closest('.wall-col-btn');
+      if (colBtn) {
+        state.wallColumns = Number(colBtn.getAttribute('data-cols'));
+        renderPinnedWall();
+        refreshIcons();
+        return;
+      }
+
+      const actionBtn = e.target.closest('[data-action]');
+      if (actionBtn) {
+        const action = actionBtn.getAttribute('data-action');
+        const id = actionBtn.getAttribute('data-id');
+        const pref = actionBtn.getAttribute('data-pref');
+
+        if (action === 'play' && id) {
+          state.playingIds.add(id);
+          renderPrefSections();
+          refreshIcons();
+        } else if (action === 'stop' && id) {
+          state.playingIds.delete(id);
+          renderPrefSections();
+          refreshIcons();
+        } else if (action === 'pin' && id) {
+          if (!state.pinnedIds.includes(id)) {
+            state.pinnedIds.push(id);
+            savePinned(state.pinnedIds);
+            showToast(`已釘選「${CAM_MAP[id]?.name || ''}」至觀測牆`);
+            renderPinnedWall();
+            renderPrefSections();
+            refreshIcons();
+          }
+        } else if (action === 'unpin' && id) {
+          state.pinnedIds = state.pinnedIds.filter(x => x !== id);
+          savePinned(state.pinnedIds);
+          showToast('已從同時觀測牆移除');
+          renderPinnedWall();
+          renderPrefSections();
+          refreshIcons();
+        } else if (action === 'modal' && id) {
+          openModal(id);
+        } else if (action === 'toggle-collapse' && pref) {
+          if (state.collapsedPrefs.has(pref)) {
+            state.collapsedPrefs.delete(pref);
+          } else {
+            state.collapsedPrefs.add(pref);
+          }
+          renderPrefSections();
+          refreshIcons();
+        } else if (action === 'play-batch' && pref) {
+          const list = (CAMERAS_BY_PREF[pref] || [])
+            .map(c => ({ ...c, prefId: pref, prefName: '' }))
+            .filter(matchesFilters)
+            .slice(0, 6);
+          state.collapsedPrefs.delete(pref);
+          list.forEach(c => state.playingIds.add(c.ytId));
+          showToast(`已啟動該區前 ${list.length} 支即時串流`);
+          renderPrefSections();
+          refreshIcons();
+        } else if (action === 'stop-pref' && pref) {
+          (CAMERAS_BY_PREF[pref] || []).forEach(c => state.playingIds.delete(c.ytId));
+          renderPrefSections();
+          refreshIcons();
+        }
+      }
+    });
+
+    // Top controls
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    searchInput.addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+      renderPrefSections();
+      refreshIcons();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      state.searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      renderPrefSections();
+      refreshIcons();
+    });
+
+    document.getElementById('refresh-thumbs-btn').addEventListener('click', () => {
+      state.thumbBust = Date.now();
+      renderAll();
+      showToast('已重新載入未播放卡片縮圖');
+    });
+
+    document.getElementById('stop-all-btn').addEventListener('click', () => {
+      state.playingIds.clear();
+      renderPrefSections();
+      refreshIcons();
+      showToast('已停止所有分區卡片串流');
+    });
+
+    document.getElementById('toggle-wall-play-btn').addEventListener('click', () => {
+      state.wallPlaying = !state.wallPlaying;
+      renderPinnedWall();
+      refreshIcons();
+    });
+
+    document.getElementById('reset-pins-btn').addEventListener('click', () => {
+      state.pinnedIds = [...DEFAULT_PINNED];
+      savePinned(state.pinnedIds);
+      renderPinnedWall();
+      renderPrefSections();
+      refreshIcons();
+      showToast('已恢復五縣市預設觀測牆');
+    });
+
+    document.getElementById('clear-pins-btn').addEventListener('click', () => {
+      state.pinnedIds = [];
+      savePinned(state.pinnedIds);
+      renderPinnedWall();
+      renderPrefSections();
+      refreshIcons();
+      showToast('已清空觀測牆');
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+    document.getElementById('theater-modal').addEventListener('click', e => {
+      if (e.target.id === 'theater-modal') closeModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Init
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderAll();
+  </script>
+</body>
+</html>
