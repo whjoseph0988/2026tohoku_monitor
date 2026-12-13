@@ -59,6 +59,14 @@
             <span class="text-slate-400">日本時間</span>
             <span id="jst-clock" class="font-mono font-semibold text-white">--:--:--</span>
           </div>
+          <div id="sync-status-badge" class="hidden items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs text-slate-400 sm:inline-flex">
+            <span class="h-1.5 w-1.5 rounded-full bg-slate-500"></span>
+            <span id="sync-status-text">單機模式</span>
+          </div>
+          <button id="sync-cams-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i data-lucide="cloud-download" class="h-3.5 w-3.5 text-emerald-400"></i>
+            <span>同步清單</span>
+          </button>
           <button id="refresh-thumbs-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-sky-500/50 hover:bg-slate-800">
             <i data-lucide="refresh-cw" class="h-3.5 w-3.5 text-sky-400"></i>
             <span>更新縮圖</span>
@@ -702,10 +710,79 @@
       if (e.key === 'Escape') closeModal();
     });
 
+    async function syncCamsJson(manual = false) {
+      const statusText = document.getElementById('sync-status-text');
+      const statusBadge = document.getElementById('sync-status-badge');
+      try {
+        const res = await fetch('./cams.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const payload = await res.json();
+        const remote = payload.cameras || payload;
+        if (!remote || !remote.aomori) throw new Error('Invalid format');
+
+        const oldByTwUrl = {};
+        Object.values(CAM_MAP).forEach(c => {
+          if (c.twUrl) oldByTwUrl[c.twUrl] = c.ytId;
+        });
+
+        const idMigration = {};
+        let changedCount = 0;
+
+        PREFECTURES.forEach(p => {
+          const list = remote[p.id];
+          if (!Array.isArray(list)) return;
+          CAMERAS_BY_PREF[p.id] = list;
+          list.forEach(c => {
+            const oldId = oldByTwUrl[c.twUrl];
+            if (oldId && oldId !== c.ytId) {
+              idMigration[oldId] = c.ytId;
+              changedCount++;
+            }
+          });
+        });
+
+        // Rebuild CAM_MAP
+        Object.keys(CAM_MAP).forEach(k => delete CAM_MAP[k]);
+        PREFECTURES.forEach(p => {
+          (CAMERAS_BY_PREF[p.id] || []).forEach(c => {
+            CAM_MAP[c.ytId] = { ...c, prefId: p.id, prefName: p.name, prefColor: p.color };
+          });
+        });
+
+        // Migrate pinnedIds & playingIds if any ytId rotated
+        if (changedCount > 0) {
+          state.pinnedIds = state.pinnedIds.map(id => idMigration[id] || id);
+          savePinned(state.pinnedIds);
+          const nextPlaying = new Set();
+          state.playingIds.forEach(id => nextPlaying.add(idMigration[id] || id));
+          state.playingIds = nextPlaying;
+          renderAll();
+          showToast(`已自動更新 ${changedCount} 支重啟直播的新影像`);
+        } else if (manual) {
+          showToast('目前已是最新直播清單');
+        }
+
+        if (statusText && statusBadge) {
+          const tStr = payload.updatedAt
+            ? new Date(payload.updatedAt).toLocaleTimeString('zh-TW', { timeZone: 'Asia/Tokyo', hour12: false, hour: '2-digit', minute: '2-digit' })
+            : new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
+          statusText.textContent = `已同步 ${tStr} (JST)`;
+          const dot = statusBadge.querySelector('span');
+          if (dot) dot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
+        }
+      } catch (e) {
+        if (manual) showToast('找不到 cams.json，目前使用內建清單');
+      }
+    }
+
+    document.getElementById('sync-cams-btn').addEventListener('click', () => syncCamsJson(true));
+
     // Init
     updateClock();
     setInterval(updateClock, 1000);
     renderAll();
+    syncCamsJson(false);
+    setInterval(() => syncCamsJson(false), 5 * 60 * 1000);
   </script>
 </body>
 </html>
