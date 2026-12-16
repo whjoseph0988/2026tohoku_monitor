@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T11:53:37.787232+00:00",
+  "updatedAt": "2026-12-16T20:54:42.088675+00:00",
   "cameras": {
     "aomori": [
       {
@@ -52,21 +52,21 @@
       },
       {
         "name": "青森市金澤町",
-        "ytId": "EkUb9mwp8Dk",
+        "ytId": "BTP4FIZD12Y",
         "twUrl": "https://tw.live/cam/?id=aomorikanazawa",
-        "thumb": "https://i.ytimg.com/vi/EkUb9mwp8Dk/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/BTP4FIZD12Y/hqdefault.jpg"
       },
       {
         "name": "青森十和田市東十一番町",
-        "ytId": "sagflSmntQ8",
+        "ytId": "AFW61jwHNT8",
         "twUrl": "https://tw.live/cam/?id=towadahigashijuban",
-        "thumb": "https://i.ytimg.com/vi/sagflSmntQ8/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/AFW61jwHNT8/hqdefault.jpg"
       },
       {
         "name": "青森今別町津輕半島海岸",
-        "ytId": "ICSUQBJQHoY",
+        "ytId": "mAhBNaaF6Vw",
         "twUrl": "https://tw.live/cam/?id=imabetsutsugarupeninsula",
-        "thumb": "https://i.ytimg.com/vi/ICSUQBJQHoY/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/mAhBNaaF6Vw/hqdefault.jpg"
       },
       {
         "name": "青森十和田市相坂高清水",
@@ -162,9 +162,9 @@
       },
       {
         "name": "岩手盛岡市綠丘",
-        "ytId": "K0NYKbuDkvE",
+        "ytId": "yK0yFktZTqA",
         "twUrl": "https://tw.live/cam/?id=moriokamidorigaoka",
-        "thumb": "https://i.ytimg.com/vi/K0NYKbuDkvE/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/yK0yFktZTqA/hqdefault.jpg"
       },
       {
         "name": "岩手膽澤郡金崎町田園",
@@ -191,16 +191,16 @@
         "thumb": "https://i.ytimg.com/vi/t0YVUj4nqRk/hqdefault.jpg"
       },
       {
-        "name": "岩手奧州靈桃寺境內",
-        "ytId": "EeTl2g34b5g",
-        "twUrl": "https://tw.live/cam/?id=reitojitemple",
-        "thumb": "https://i.ytimg.com/vi/EeTl2g34b5g/hqdefault.jpg"
-      },
-      {
         "name": "遠野河童淵",
         "ytId": "KS9ikfkX_PI",
         "twUrl": "https://tw.live/cam/?id=jpkappabuchi",
         "thumb": "https://i.ytimg.com/vi/KS9ikfkX_PI/hqdefault.jpg"
+      },
+      {
+        "name": "岩手奧州靈桃寺境內",
+        "ytId": "EeTl2g34b5g",
+        "twUrl": "https://tw.live/cam/?id=reitojitemple",
+        "thumb": "https://i.ytimg.com/vi/EeTl2g34b5g/hqdefault.jpg"
       },
       {
         "name": "岩手一關千廄町",
@@ -210,9 +210,9 @@
       },
       {
         "name": "岩手大船渡市豬頭",
-        "ytId": "_6Pn0a9OfJY",
+        "ytId": "b6N-YjSp_D8",
         "twUrl": "https://tw.live/cam/?id=ofunatoinokashira",
-        "thumb": "https://i.ytimg.com/vi/_6Pn0a9OfJY/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/b6N-YjSp_D8/hqdefault.jpg"
       },
       {
         "name": "岩手一關千厩町山巒",
@@ -221,28 +221,28 @@
         "thumb": "https://i.ytimg.com/vi/P-2EMatXq8w/hqdefault.jpg"
       },
       {
-        "name": "岩手宮古宮古港",
-        "ytId": "b4fafEFfDRw",
-        "twUrl": "https://tw.live/cam/?id=iwatemiyakoport",
-        "thumb": "https://i.ytimg.com/vi/b4fafEFfDRw/hqdefault.jpg"
-      },
-      {
         "name": "奧州國見平與栗駒山",
         "ytId": "1JUPn--Pku4",
         "twUrl": "https://tw.live/cam/?id=oshukunimidaira",
         "thumb": "https://i.ytimg.com/vi/1JUPn--Pku4/hqdefault.jpg"
       },
       {
-        "name": "岩手大船渡市區",
-        "ytId": "5eVmtu5S0Ig",
-        "twUrl": "https://tw.live/cam/?id=ofunatocitymit",
-        "thumb": "https://i.ytimg.com/vi/5eVmtu5S0Ig/hqdefault.jpg"
+        "name": "岩手宮古宮古港",
+        "ytId": "b4fafEFfDRw",
+        "twUrl": "https://tw.live/cam/?id=iwatemiyakoport",
+        "thumb": "https://i.ytimg.com/vi/b4fafEFfDRw/hqdefault.jpg"
       },
       {
         "name": "遠野山口水車小屋",
         "ytId": "9XLqmi30qfs",
         "twUrl": "https://tw.live/cam/?id=jptonoyamaguchiwatermill",
         "thumb": "https://i.ytimg.com/vi/9XLqmi30qfs/hqdefault.jpg"
+      },
+      {
+        "name": "岩手大船渡市區",
+        "ytId": "5eVmtu5S0Ig",
+        "twUrl": "https://tw.live/cam/?id=ofunatocitymit",
+        "thumb": "https://i.ytimg.com/vi/5eVmtu5S0Ig/hqdefault.jpg"
       },
       {
         "name": "久慈三陸海岸",
@@ -338,9 +338,9 @@
       },
       {
         "name": "秋田秋田市新屋扇町",
-        "ytId": "weMMiPwabgs",
+        "ytId": "2OibrRUj2jA",
         "twUrl": "https://tw.live/cam/?id=arayaogimachi",
-        "thumb": "https://i.ytimg.com/vi/weMMiPwabgs/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/2OibrRUj2jA/hqdefault.jpg"
       },
       {
         "name": "秋田秋田機場跑道展望",
@@ -356,9 +356,9 @@
       },
       {
         "name": "秋田能代市下野",
-        "ytId": "Dcdol9iktVA",
+        "ytId": "MCAjixX-jcY",
         "twUrl": "https://tw.live/cam/?id=noshiroshimono",
-        "thumb": "https://i.ytimg.com/vi/Dcdol9iktVA/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/MCAjixX-jcY/hqdefault.jpg"
       },
       {
         "name": "秋田朝日放送電視台總部",
@@ -406,9 +406,9 @@
     "miyagi": [
       {
         "name": "宮城仙台國分町",
-        "ytId": "TzyAExR_yPE",
+        "ytId": "rzb87l05cw4",
         "twUrl": "https://tw.live/cam/?id=miyagisendaikokubuncho",
-        "thumb": "https://i.ytimg.com/vi/TzyAExR_yPE/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/rzb87l05cw4/hqdefault.jpg"
       },
       {
         "name": "仙台車站西口廣場",
@@ -612,9 +612,9 @@
       },
       {
         "name": "山形藏王溫泉大鳥居前",
-        "ytId": "K1pxNpi18yc",
+        "ytId": "4tRbl2SeNNs",
         "twUrl": "https://tw.live/cam/?id=zaodaitoriimae",
-        "thumb": "https://i.ytimg.com/vi/K1pxNpi18yc/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/4tRbl2SeNNs/hqdefault.jpg"
       },
       {
         "name": "日本山形市區",
@@ -635,16 +635,16 @@
         "thumb": "https://i.ytimg.com/vi/oH7FEhwoOqQ/hqdefault.jpg"
       },
       {
-        "name": "山形市香澄町鈴蘭街商圈",
-        "ytId": "Ayld2pHNhnE",
-        "twUrl": "https://tw.live/cam/?id=yamagatakasumichosuzuran",
-        "thumb": "https://i.ytimg.com/vi/Ayld2pHNhnE/hqdefault.jpg"
-      },
-      {
         "name": "山形市表藏王",
         "ytId": "kxrfOjknqqI",
         "twUrl": "https://tw.live/cam/?id=omotezaoyamagata",
         "thumb": "https://i.ytimg.com/vi/kxrfOjknqqI/hqdefault.jpg"
+      },
+      {
+        "name": "山形市香澄町鈴蘭街商圈",
+        "ytId": "Ayld2pHNhnE",
+        "twUrl": "https://tw.live/cam/?id=yamagatakasumichosuzuran",
+        "thumb": "https://i.ytimg.com/vi/Ayld2pHNhnE/hqdefault.jpg"
       },
       {
         "name": "山形機場跑道",
@@ -690,9 +690,9 @@
       },
       {
         "name": "山形市荒楯町",
-        "ytId": "VlrKrYtboUM",
+        "ytId": "ELClXFV2ku4",
         "twUrl": "https://tw.live/cam/?id=yamagataaratatemachi",
-        "thumb": "https://i.ytimg.com/vi/VlrKrYtboUM/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/ELClXFV2ku4/hqdefault.jpg"
       },
       {
         "name": "山形米澤市區",
@@ -714,9 +714,9 @@
       },
       {
         "name": "山形市下東山",
-        "ytId": "UbCdp_JddR0",
+        "ytId": "vK9yIvtKiNA",
         "twUrl": "https://tw.live/cam/?id=yamagatashimohigashiyama",
-        "thumb": "https://i.ytimg.com/vi/UbCdp_JddR0/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/vK9yIvtKiNA/hqdefault.jpg"
       },
       {
         "name": "山形天童市廣重美術館前",
@@ -732,9 +732,9 @@
       },
       {
         "name": "山形河北町谷地月山堂",
-        "ytId": "qc7CvItkNm0",
+        "ytId": "_PXiFZWW6fY",
         "twUrl": "https://tw.live/cam/?id=kahokuyachigassando",
-        "thumb": "https://i.ytimg.com/vi/qc7CvItkNm0/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/_PXiFZWW6fY/hqdefault.jpg"
       },
       {
         "name": "大石田町最上川畔",
@@ -744,9 +744,9 @@
       },
       {
         "name": "山形市城西町",
-        "ytId": "6KA7yyZdmx8",
+        "ytId": "PEBm26qSF4s",
         "twUrl": "https://tw.live/cam/?id=yamagatashijoseicho",
-        "thumb": "https://i.ytimg.com/vi/6KA7yyZdmx8/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/PEBm26qSF4s/hqdefault.jpg"
       },
       {
         "name": "山形市美畑町",
@@ -768,21 +768,15 @@
       },
       {
         "name": "山形大學前小白川町",
-        "ytId": "D4B1M8SITv0",
+        "ytId": "1KQ46PL1Gas",
         "twUrl": "https://tw.live/cam/?id=yamagataunivkojirakawa",
-        "thumb": "https://i.ytimg.com/vi/D4B1M8SITv0/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/1KQ46PL1Gas/hqdefault.jpg"
       },
       {
         "name": "山形酒田山居町",
         "ytId": "oXrkEbPaj2o",
         "twUrl": "https://tw.live/cam/?id=sakatasankyo",
         "thumb": "https://i.ytimg.com/vi/oXrkEbPaj2o/hqdefault.jpg"
-      },
-      {
-        "name": "山形鶴岡市白山興野",
-        "ytId": "6pyffEQ3ES4",
-        "twUrl": "https://tw.live/cam/?id=tsuruokahakusankoya",
-        "thumb": "https://i.ytimg.com/vi/6pyffEQ3ES4/hqdefault.jpg"
       },
       {
         "name": "南陽椚塚赤湯溫泉",
@@ -795,6 +789,12 @@
         "ytId": "sLlg_b9SisU",
         "twUrl": "https://tw.live/cam/?id=yamagatashimohandazao",
         "thumb": "https://i.ytimg.com/vi/sLlg_b9SisU/hqdefault.jpg"
+      },
+      {
+        "name": "山形鶴岡市白山興野",
+        "ytId": "6pyffEQ3ES4",
+        "twUrl": "https://tw.live/cam/?id=tsuruokahakusankoya",
+        "thumb": "https://i.ytimg.com/vi/6pyffEQ3ES4/hqdefault.jpg"
       },
       {
         "name": "山形茜之丘西旁道",
@@ -816,9 +816,9 @@
       },
       {
         "name": "山形河北町薰風小道",
-        "ytId": "Vz0T7tgN0k4",
+        "ytId": "xDYgdeNFV9Y",
         "twUrl": "https://tw.live/cam/?id=kahokukunpunokomichi",
-        "thumb": "https://i.ytimg.com/vi/Vz0T7tgN0k4/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/xDYgdeNFV9Y/hqdefault.jpg"
       },
       {
         "name": "大石田町甑岳",
@@ -852,21 +852,21 @@
       },
       {
         "name": "山形寒河江市日田五反",
-        "ytId": "Ma6UTEyVFYQ",
+        "ytId": "xMrZly3HWjk",
         "twUrl": "https://tw.live/cam/?id=sagaenittagotan",
-        "thumb": "https://i.ytimg.com/vi/Ma6UTEyVFYQ/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/xMrZly3HWjk/hqdefault.jpg"
       },
       {
         "name": "山形高畠町福澤南",
-        "ytId": "DfhhAE5-rIs",
+        "ytId": "hSK4cJPijAs",
         "twUrl": "https://tw.live/cam/?id=takahatafukuzawa",
-        "thumb": "https://i.ytimg.com/vi/DfhhAE5-rIs/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/hSK4cJPijAs/hqdefault.jpg"
       },
       {
         "name": "山形河北町紅花之鄉",
-        "ytId": "hIbRUXwJOOE",
+        "ytId": "4psq5WSHZBU",
         "twUrl": "https://tw.live/cam/?id=kahokubenibanatown",
-        "thumb": "https://i.ytimg.com/vi/hIbRUXwJOOE/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/4psq5WSHZBU/hqdefault.jpg"
       },
       {
         "name": "山形酒田山居町街道",
@@ -876,9 +876,9 @@
       },
       {
         "name": "山形市茜之丘",
-        "ytId": "yGCtW2xiO4I",
+        "ytId": "b2kIs2IS8Ss",
         "twUrl": "https://tw.live/cam/?id=yamagataakanegaoka",
-        "thumb": "https://i.ytimg.com/vi/yGCtW2xiO4I/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/b2kIs2IS8Ss/hqdefault.jpg"
       },
       {
         "name": "村山東澤玫瑰公園通",
@@ -888,9 +888,9 @@
       },
       {
         "name": "山形西置賜郡白鷹町乙",
-        "ytId": "t4qfFRhTc7c",
+        "ytId": "C4Z_twnZotY",
         "twUrl": "https://tw.live/cam/?id=shiratakachootsu",
-        "thumb": "https://i.ytimg.com/vi/t4qfFRhTc7c/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/C4Z_twnZotY/hqdefault.jpg"
       },
       {
         "name": "山形市南館大通",
@@ -900,15 +900,21 @@
       },
       {
         "name": "山形長井市本町",
-        "ytId": "IZG5zdVLB6c",
+        "ytId": "13KCAIi76yw",
         "twUrl": "https://tw.live/cam/?id=nagaihonmachi",
-        "thumb": "https://i.ytimg.com/vi/IZG5zdVLB6c/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/13KCAIi76yw/hqdefault.jpg"
       },
       {
         "name": "酒田最上川下安町河口",
-        "ytId": "PtGwGTUSo04",
+        "ytId": "AqTYqs17nj8",
         "twUrl": "https://tw.live/cam/?id=sakatashimoancho",
-        "thumb": "https://i.ytimg.com/vi/PtGwGTUSo04/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/AqTYqs17nj8/hqdefault.jpg"
+      },
+      {
+        "name": "山形市檀野前直賣所",
+        "ytId": "28lL_KbTRME",
+        "twUrl": "https://tw.live/cam/?id=yamagatadannomaemarket",
+        "thumb": "https://i.ytimg.com/vi/28lL_KbTRME/hqdefault.jpg"
       },
       {
         "name": "山形鶴岡加茂水族館入口",
@@ -917,16 +923,10 @@
         "thumb": "https://i.ytimg.com/vi/g20xW-Z6DQQ/hqdefault.jpg"
       },
       {
-        "name": "山形市檀野前直賣所",
-        "ytId": "fpS_E7zwsOA",
-        "twUrl": "https://tw.live/cam/?id=yamagatadannomaemarket",
-        "thumb": "https://i.ytimg.com/vi/fpS_E7zwsOA/hqdefault.jpg"
-      },
-      {
         "name": "山形河北町谷地甲",
-        "ytId": "0EWdoXwBrrw",
+        "ytId": "1MuEKNpTrio",
         "twUrl": "https://tw.live/cam/?id=kahokuyachiko",
-        "thumb": "https://i.ytimg.com/vi/0EWdoXwBrrw/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/1MuEKNpTrio/hqdefault.jpg"
       },
       {
         "name": "山形鶴岡加茂水族館",
@@ -936,9 +936,9 @@
       },
       {
         "name": "山形東村山郡中山町長崎",
-        "ytId": "IR_QLRBNlXA",
+        "ytId": "IlWm20Ma2jA",
         "twUrl": "https://tw.live/cam/?id=nakayamanagasaki",
-        "thumb": "https://i.ytimg.com/vi/IR_QLRBNlXA/hqdefault.jpg"
+        "thumb": "https://i.ytimg.com/vi/IlWm20Ma2jA/hqdefault.jpg"
       },
       {
         "name": "山形天童市亂川",
